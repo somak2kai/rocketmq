@@ -453,6 +453,10 @@ public class DefaultLitePullConsumerImpl implements MQConsumerInner {
     }
 
     private void startPullTask(Collection<MessageQueue> mqSet) {
+        if (this.scheduledThreadPoolExecutor.isShutdown()) {
+            log.info("Consumer is shut down, skip starting pull tasks for {}", mqSet);
+            return;
+        }
         for (MessageQueue messageQueue : mqSet) {
             if (!this.taskTable.containsKey(messageQueue)) {
                 PullTaskImpl pullTask = new PullTaskImpl(messageQueue);

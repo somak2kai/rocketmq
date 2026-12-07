@@ -225,6 +225,7 @@ public class DefaultLitePullConsumerImpl implements MQConsumerInner {
             Map.Entry<MessageQueue, PullTaskImpl> next = it.next();
             if (next.getKey().getTopic().equals(topic)) {
                 if (!mqNewSet.contains(next.getKey())) {
+                    log.info("Cancel pull task for {}", next.getKey());
                     next.getValue().setCancelled(true);
                     it.remove();
                 }
@@ -457,6 +458,7 @@ public class DefaultLitePullConsumerImpl implements MQConsumerInner {
             if (!this.taskTable.containsKey(messageQueue)) {
                 PullTaskImpl pullTask = new PullTaskImpl(messageQueue);
                 this.taskTable.put(messageQueue, pullTask);
+                log.info("Start pull task for {}", messageQueue);
                 this.scheduledThreadPoolExecutor.schedule(pullTask, 0, TimeUnit.MILLISECONDS);
             }
         }
